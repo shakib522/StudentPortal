@@ -65,6 +65,19 @@ public class StudentController : Controller
         
         return RedirectToAction("List", "Student");
     }
+
+    [HttpPost]
+    public async Task<IActionResult> Delete(Student student)
+    {
+        var existStudent = await dbContext.Students.FindAsync(student.Id);
+        //is this program stop here??
+        if (existStudent is not null)
+        {
+             dbContext.Students.Remove(existStudent);
+             await dbContext.SaveChangesAsync();
+        }
+        return RedirectToAction("List", "Student");
+    }
     
 }
 
