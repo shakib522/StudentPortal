@@ -40,4 +40,36 @@ public class StudentController : Controller
         var students = await dbContext.Students.ToListAsync();
         return View(students);
     }
+
+    [HttpGet]
+    public async Task<IActionResult> Edit(Guid id)
+    {
+        var student = await dbContext.Students.FindAsync(id);
+        return View(student);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Edit(Student student)
+    {
+        var existingStudent = await dbContext.Students.FindAsync(student.Id);
+
+        if (existingStudent is not null)
+        {
+            existingStudent.Name = student.Name;
+            existingStudent.Email = student.Email;
+            existingStudent.Phone = student.Phone;
+            existingStudent.Subscribed = student.Subscribed;
+
+            await dbContext.SaveChangesAsync();
+        }
+        
+        return RedirectToAction("List", "Student");
+    }
+    
 }
+
+
+
+
+
+
