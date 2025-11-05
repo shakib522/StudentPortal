@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using StudentPortal.Web.Data;
+using StudentPortal.Web.Repository;
+using StudentPortal.Web.Service;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,6 +11,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(
     options => options.UseSqlite(builder.Configuration.GetConnectionString("StudentPortal"))
     );
+builder.Services.AddScoped<IStudentRepository, StudentRepositoryImpl>();
+builder.Services.AddScoped<IStudentService, StudentServiceImpl>();
 
 
 var app = builder.Build();

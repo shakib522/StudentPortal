@@ -1,18 +1,22 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using StudentPortal.Web.Data;
 using StudentPortal.Web.Models;
 using StudentPortal.Web.Models.Entities;
+using StudentPortal.Web.Service;
 
 namespace StudentPortal.Web.Controllers;
 
 public class StudentController : Controller
 {
-    private readonly ApplicationDbContext dbContext;
-    public StudentController(ApplicationDbContext dbContext)
+    private readonly ApplicationDbContext _dbContext;
+    private readonly IStudentService _studentService;
+
+    public StudentController(ApplicationDbContext dbContext, IStudentService studentService)
     {
-        this.dbContext = dbContext;
+        _dbContext = dbContext;
+        _studentService = studentService;
     }
+
     [HttpGet]
     public IActionResult Add()
     {
@@ -29,60 +33,43 @@ public class StudentController : Controller
             Phone = viewModel.Phone,
             Subscribed = viewModel.Subscribed,
         };
-        await dbContext.Students.AddAsync(student);
-        await dbContext.SaveChangesAsync();
+        await _dbContext.Students.AddAsync(student);
+        await _dbContext.SaveChangesAsync();
         return View();
     }
 
     [HttpGet]
     public async Task<IActionResult> List()
     {
-        var students = await dbContext.Students.ToListAsync();
-        return View(students);
+        var list = await _studentService.GetAllStudents();
+        return View(list);
     }
 
     [HttpGet]
     public async Task<IActionResult> Edit(Guid id)
     {
-        var student = await dbContext.Students.FindAsync(id);
+        var student = await _dbContext.Students.FindAsync(id);
         return View(student);
     }
 
     [HttpPost]
     public async Task<IActionResult> Edit(Student student)
     {
-        var existingStudent = await dbContext.Students.FindAsync(student.Id);
-
-        if (existingStudent is not null)
-        {
-            existingStudent.Name = student.Name;
-            existingStudent.Email = student.Email;
-            existingStudent.Phone = student.Phone;
-            existingStudent.Subscribed = student.Subscribed;
-
-            await dbContext.SaveChangesAsync();
-        }
-        
+        await _studentService.EditStudent(student);
         return RedirectToAction("List", "Student");
     }
 
     [HttpPost]
     public async Task<IActionResult> Delete(Student student)
     {
-        var existStudent = await dbContext.Students.FindAsync(student.Id);
-        //is this program stop here??
+        var existStudent = await _dbContext.Students.FindAsync(student.Id);
+
         if (existStudent is not null)
         {
-             dbContext.Students.Remove(existStudent);
-             await dbContext.SaveChangesAsync();
+            _dbContext.Students.Remove(existStudent);
+            await _dbContext.SaveChangesAsync();
         }
+
         return RedirectToAction("List", "Student");
     }
-    
 }
-
-
-
-
-
-
