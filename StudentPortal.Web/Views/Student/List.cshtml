@@ -5,7 +5,10 @@
 @model List<StudentPortal.Web.Models.Entities.Student>
 
 <h1>Students</h1>
-
+@if (ViewBag.ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
+}
 <table class="table">
     <thead>
     <tr>

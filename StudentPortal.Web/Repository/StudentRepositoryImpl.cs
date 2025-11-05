@@ -31,6 +31,7 @@ public class StudentRepositoryImpl : IStudentRepository
         newStudent.Id = student.Id;
         newStudent.Name = student.Name;
         newStudent.Email = student.Email;
+        newStudent.Phone = student.Phone;
         newStudent.Subscribed = student.Subscribed;
 
         await _context.Students.AddAsync(newStudent);
@@ -52,14 +53,12 @@ public class StudentRepositoryImpl : IStudentRepository
         return existingStudent;
     }
 
-    public async Task Delete(Guid id)
+    public async Task<bool> Delete(Guid id)
     {
         var existStudent = await _context.Students.FindAsync(id);
-       
-        if (existStudent is not null)
-        {
-            _context.Students.Remove(existStudent);
-            await _context.SaveChangesAsync();
-        }
+        if (existStudent is null) return false;
+        _context.Students.Remove(existStudent);
+        await _context.SaveChangesAsync();
+        return true;
     }
 }

@@ -1,20 +1,20 @@
 using Microsoft.AspNetCore.Mvc;
-using StudentPortal.Web.Data;
 using StudentPortal.Web.Models;
 using StudentPortal.Web.Models.Entities;
+using StudentPortal.Web.Repository;
 using StudentPortal.Web.Service;
 
 namespace StudentPortal.Web.Controllers;
 
 public class StudentController : Controller
 {
-    private readonly ApplicationDbContext _dbContext;
     private readonly IStudentService _studentService;
+    private readonly IStudentRepository _studentRepository;
 
-    public StudentController(ApplicationDbContext dbContext, IStudentService studentService)
+    public StudentController(IStudentService studentService,IStudentRepository studentRepository)
     {
-        _dbContext = dbContext;
         _studentService = studentService;
+        _studentRepository = studentRepository;
     }
 
     [HttpGet]
@@ -33,9 +33,8 @@ public class StudentController : Controller
             Phone = viewModel.Phone,
             Subscribed = viewModel.Subscribed,
         };
-        await _dbContext.Students.AddAsync(student);
-        await _dbContext.SaveChangesAsync();
-        return View();
+        await _studentService.AddStudent(student);
+        return RedirectToAction("List", "Student");
     }
 
     [HttpGet]
@@ -48,7 +47,7 @@ public class StudentController : Controller
     [HttpGet]
     public async Task<IActionResult> Edit(Guid id)
     {
-        var student = await _dbContext.Students.FindAsync(id);
+        var student = await _studentRepository.GetStudentById(id);
         return View(student);
     }
 
@@ -62,12 +61,12 @@ public class StudentController : Controller
     [HttpPost]
     public async Task<IActionResult> Delete(Student student)
     {
-        var existStudent = await _dbContext.Students.FindAsync(student.Id);
-
-        if (existStudent is not null)
+        var success = await _studentService.DeleteStudent(student.Id);
+        if (!success)
         {
-            _dbContext.Students.Remove(existStudent);
-            await _dbContext.SaveChangesAsync();
+            ViewBag.ErrorMessage = "Delete failed";
+            var list = await _studentService.GetAllStudents();
+            return View("List", list);
         }
 
         return RedirectToAction("List", "Student");

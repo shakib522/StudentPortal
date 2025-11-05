@@ -8,6 +8,6 @@ public interface IStudentRepository
     Task<Student?> GetStudentById(Guid id);
     Task<Student> Add(Student student);
     Task<Student?> Update(Student student);
-    Task Delete(Guid id);
+    Task<bool> Delete(Guid id);
     
 }

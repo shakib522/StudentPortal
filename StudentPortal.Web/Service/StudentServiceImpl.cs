@@ -23,4 +23,14 @@ public class StudentServiceImpl:IStudentService
         var existingStudent = await _repository.Update(student);
         return existingStudent != null;
     }
+
+    public async Task AddStudent(Student student)
+    {
+        await _repository.Add(student);
+    }
+
+    public async Task<bool> DeleteStudent(Guid id)
+    {
+        return await _repository.Delete(id);
+    }
 }
